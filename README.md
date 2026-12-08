@@ -17,6 +17,7 @@ https://github.com/gregorymurad/marineRobotics
 ## Table of Contents
 
 - [Overview](#overview)
+- [Demo](#demo)
 - [Features & Dashboard](#features--dashboard)
 - [Technology Stack](#technology-stack)
 - [Architecture](#architecture)
@@ -40,15 +41,29 @@ The dashboard focuses on temperature (°C), salinity (ppt) and dissolved oxygen 
 
 ---
 
+## Demo
+
+![Dashboard demo](docs/demo.gif)
+
+A 50-second walkthrough of the dashboard ([MP4 version](docs/demo.mp4)):
+
+1. Paging through all 3,204 cleaned readings with Previous/Next
+2. Filtering by a date range plus a minimum temperature of 29°C (1,089 matching records), then clearing the temperature filter
+3. Selecting the 10/7/22 survey and raising the page size to 1,000 rows
+4. Switching between the four charts: temperature over time, salinity distribution, temperature vs salinity, and the map of the vehicle's route
+5. Viewing summary statistics, then running IQR outlier detection on salinity (769 outliers)
+
+---
+
 ## Features & Dashboard
 
-> The screenshots below were taken from an earlier version of the dashboard, so some labels and numbers in them differ from the current version. The numbers in the text are from the current code and data.
+The chart screenshots below show the 10/7/22 survey with the page size set to 1,000 rows.
 
 ### Interactive Data Table with Filters
 
 Environmental researchers need to quickly access specific time periods to study seasonal patterns, identify trends, or investigate particular events like algae blooms or temperature anomalies.
 
-<img width="3648" height="1946" alt="Screenshot 2025-11-15 180209" src="https://github.com/user-attachments/assets/262dcc69-7a04-4a07-a7d5-8016446d6e90" />
+![Data table with the date range filter](docs/images/dashboard-table.png)
 
 Left Sidebar - Filter Controls
 
@@ -91,8 +106,7 @@ The main dashboard displays water quality observations in an interactive table w
 
 ### Summary Statistics Panel
 
-<img width="3222" height="953" alt="Screenshot 2025-11-15 155232" src="https://github.com/user-attachments/assets/9bf5cfd5-67f3-4143-ae96-923736331d45" />
-
+![Summary statistics panel](docs/images/summary-stats.png)
 
 Statistical overview of the full cleaned dataset (3,204 measurements per field):
 
@@ -100,7 +114,7 @@ Statistical overview of the full cleaned dataset (3,204 measurements per field):
 |-------|-----|-----|------|---------|-----|-----|-----|
 | Temperature (°C) | 26.60 | 32.40 | 28.70 | 1.14 | 28.50 | 28.70 | 29.30 |
 | Salinity (ppt) | 2.76 | 50.12 | 32.74 | 17.05 | 32.72 | 38.25 | 46.37 |
-| ODO (mg/L) | 2.42 | 7.85 | 5.00 | 1.75 | 3.09 | 5.39 | 6.09 |
+| ODO (mg/L) | 2.42 | 7.85 | 5.00 | 1.75 | 3.09 | 5.38 | 6.09 |
 | pH | 7.86 | 8.31 | 8.16 | 0.11 | 8.11 | 8.19 | 8.20 |
 
 **Additional Fields**: Latitude, longitude, turbidity (NTU), chlorophyll (ug/L), ODO saturation (%), specific conductance (mS/cm) and depth (feet) can also be selected.
@@ -114,12 +128,14 @@ Statistical overview of the full cleaned dataset (3,204 measurements per field):
 The charts are drawn from the current page of results, so they change with the filters and pagination.
 
 #### Temperature Over Time
+
+![Temperature over time chart](docs/images/chart-temperature.png)
+
 Temperature plotted against each reading's timestamp, with one line per survey date.
 
 #### Salinity Distribution
 
-<img width="3194" height="929" alt="Screenshot 2025-11-15 155132" src="https://github.com/user-attachments/assets/6d97fc6c-bc67-4a7d-b645-24f632558223" />
-
+![Salinity distribution histogram](docs/images/chart-salinity.png)
 
 A 30-bin histogram of salinity measurements. Salinity varies widely between surveys: the 12/16/21 survey stays between 46.32 and 50.12 ppt, while the 10/7/22 survey ranges from 3.55 to 40.60 ppt (mean 22.95).
 
@@ -133,8 +149,7 @@ A 30-bin histogram of salinity measurements. Salinity varies widely between surv
 
 #### Temperature vs Salinity Correlation
 
-<img width="3202" height="1038" alt="Screenshot 2025-11-15 155112" src="https://github.com/user-attachments/assets/575fea35-f7f9-49f0-a57a-3b8fc040a5c9" />
-
+![Temperature vs salinity scatter plot colored by ODO](docs/images/chart-temp-salinity.png)
 
 This scatter plot shows temperature (x-axis) against salinity (y-axis), with each point colored by dissolved oxygen (ODO) on a Viridis scale (purple = low, yellow = high).
 
@@ -147,11 +162,10 @@ This scatter plot shows temperature (x-axis) against salinity (y-axis), with eac
 
 #### Geographic Distribution Map
 
-<img width="3506" height="1508" alt="Screenshot 2025-11-15 155155" src="https://github.com/user-attachments/assets/d87cbdba-b66e-4682-aa41-36f8ae9d4bfe" />
+![Map of the vehicle's route on 10/7/22](docs/images/chart-map.png)
 
-
-An OpenStreetMap view of each observation's position, colored by temperature:
-- **Location**: Near FIU Biscayne Bay Campus (latitude 25.881–25.913, longitude -80.147 to -80.137)
+An OpenStreetMap view of each observation's position, colored by temperature. The map centers on the points shown and zooms to fit them:
+- **Location**: Near FIU Biscayne Bay Campus (latitude 25.881–25.913, longitude -80.147 to -80.137). Each survey covers an area of roughly 100–150 m
 - **Hover**: Shows temperature, salinity, ODO, date and time for each point
 
 **Why this matters**:
@@ -165,6 +179,8 @@ An OpenStreetMap view of each observation's position, colored by temperature:
 ### Outlier Detection
 
 Outlier detection across the full dataset for temperature, salinity, ODO or pH, with two methods:
+
+![Z-score outlier detection on temperature](docs/images/outliers.png)
 
 **Z-Score Example**:
 - **Field**: Temperature
@@ -283,6 +299,7 @@ Outlier detection across the full dataset for temperature, salinity, ODO or pH, 
 ├── data/
 │   ├── source_data/          # Raw CSV files from the ASV (4 surveys)
 │   └── cleaned.csv           # Processed dataset (generated by main.py)
+├── docs/                     # Demo video/GIF and README screenshots
 ├── tests/                    # pytest suite (uses mongomock)
 ├── requirements.txt          # Python dependencies
 ├── .env                      # MongoDB credentials (not in repo)
@@ -506,7 +523,7 @@ GET /api/stats?fields=temperature,salinity,odo
     "stddev": 1.75,
     "min": 2.42,
     "max": 7.85,
-    "percentiles": { "25": 3.09, "50": 5.39, "75": 6.09 }
+    "percentiles": { "25": 3.09, "50": 5.385, "75": 6.09 }
   }
 }
 ```
