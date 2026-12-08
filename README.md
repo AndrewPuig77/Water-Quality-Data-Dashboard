@@ -7,50 +7,56 @@ https://github.com/gregorymurad/marineRobotics
 
 ## Contributors
 
-- [@AndrewPuig77](https://github.com/AndrewPuig77) - Andrew Puig - Collaborator
+- [@AndrewPuig77](https://github.com/AndrewPuig77) — Andrew Puig — Collaborator
 - [@devsingh1625](https://github.com/devsingh1625) — Devpreet Singh — Collaborator
 - [@MCobos3](https://github.com/MCobos3) — Matt Cobos — Collaborator
-- [@Sword105](https://github.com/Sword105) — Ethan Drouillard - Collaborator
+- [@Sword105](https://github.com/Sword105) — Ethan Drouillard — Collaborator
 
 ---
 
-##  Table of Contents
+## Table of Contents
 
 - [Overview](#overview)
 - [Features & Dashboard](#features--dashboard)
 - [Technology Stack](#technology-stack)
 - [Architecture](#architecture)
-- [Quick Start](#quick-start)
+- [Project Structure](#project-structure)
+- [Quick Start](#quick-start-windows-powershell)
+- [Running Tests](#running-tests)
 - [API Documentation](#api-documentation)
-- [Data Processing](#data-processing)
+- [Dataset Information](#dataset-information)
 
 ---
 
-##  Overview
+## Overview
 
-This project provides a comprehensive solution for environmental researchers and scientists to:
+This project provides a solution for environmental researchers and scientists to:
 - Clean and process raw water quality sensor data
-- Query data through a RESTful API with advanced filtering
+- Query data through a REST API with date, range and pagination filters
 - Visualize environmental trends and patterns interactively
-- Detect anomalies and outliers in real-time
+- Detect outliers on demand with z-score or IQR methods
 
-The system handles temperature (°C), salinity (ppt), dissolved oxygen (mg/L), pH levels, and other geolocation data collected from marine robotics expeditions in Biscayne Bay, Florida.
+The dashboard focuses on temperature (°C), salinity (ppt) and dissolved oxygen (mg/L), with pH, turbidity, chlorophyll and GPS position also available for summary statistics. All data comes from four ASV surveys in Biscayne Bay, Florida (see [Dataset Information](#dataset-information)).
 
 ---
 
-##  Features & Dashboard
+## Features & Dashboard
 
-###  Interactive Data Table with Filters
+> The screenshots below were taken from an earlier version of the dashboard, so some labels and numbers in them differ from the current version. The numbers in the text are from the current code and data.
 
-Environmental researchers need to quickly access specific time periods to study seasonal patterns, identify trends, or investigate particular events like algae blooms or temperature anomalies
+### Interactive Data Table with Filters
+
+Environmental researchers need to quickly access specific time periods to study seasonal patterns, identify trends, or investigate particular events like algae blooms or temperature anomalies.
 
 <img width="3648" height="1946" alt="Screenshot 2025-11-15 180209" src="https://github.com/user-attachments/assets/262dcc69-7a04-4a07-a7d5-8016446d6e90" />
 
 Left Sidebar - Filter Controls
+
 **Date Filtering**
 
-- **Single Date Mode**: Select a specific date to view data from that day only
-- **Date Range Mode**: Choose start and end dates to analyze trends over time
+- **All Dates**: No date filter (default)
+- **Single Date Mode**: Pick one of the survey dates to view data from that day only
+- **Date Range Mode**: Choose start and end dates; defaults to the first and last survey dates
 
 **Temperature Range (°C)**
 
@@ -67,59 +73,55 @@ Left Sidebar - Filter Controls
 - **Min ODO**: Set minimum oxygen threshold (e.g., 4.0 mg/L)
 - **Max ODO**: Set maximum oxygen threshold (e.g., 6.0 mg/L)
 
+Filters apply as soon as they change, and changing a filter returns you to the first page.
+
 **Pagination Controls**
 
 - **Limit**: Records per page (100-1000)
-- **Skip**: Navigate through pages of results
+- **Skip**: Offset into the results; the Previous/Next buttons move it one page at a time
 
 The main dashboard displays water quality observations in an interactive table with:
-- **Date Range Filtering**: Filter data by specific date ranges (e.g., 11/08/25 → 11/15/25)
-- **Real-time Metrics**: Shows total matching records (6,550), returned records (100), and current page (1/66)
-- **Pagination Controls**: Navigate through datasets with Previous/Next buttons
-- **Multi-Column Display**: View date, time, latitude, longitude, temperature, salinity, and ODO simultaneously
+- **Metrics**: Total matching records, returned records and current page. With no filters and the default limit of 100 this shows 3,204 records, 100 returned, page 1 / 33
+- **Pagination Controls**: Navigate through results with Previous/Next buttons
+- **Multi-Column Display**: View date, time, latitude, longitude, temperature, salinity, and ODO together
+- **CSV Download**: Download the current page of results
 
 
 ---
 
-###  Summary Statistics Panel
+### Summary Statistics Panel
 
 <img width="3222" height="953" alt="Screenshot 2025-11-15 155232" src="https://github.com/user-attachments/assets/9bf5cfd5-67f3-4143-ae96-923736331d45" />
 
 
-Comprehensive statistical overview across multiple parameters:
+Statistical overview of the full cleaned dataset (3,204 measurements per field):
 
-**Temperature**
-- Min: 26.60°C | Max: 32.10°C | Mean: 28.69°C
-- Count: 6,550 measurements
+| Field | Min | Max | Mean | Std Dev | P25 | P50 | P75 |
+|-------|-----|-----|------|---------|-----|-----|-----|
+| Temperature (°C) | 26.60 | 32.40 | 28.70 | 1.14 | 28.50 | 28.70 | 29.30 |
+| Salinity (ppt) | 2.76 | 50.12 | 32.74 | 17.05 | 32.72 | 38.25 | 46.37 |
+| ODO (mg/L) | 2.42 | 7.85 | 5.00 | 1.75 | 3.09 | 5.39 | 6.09 |
+| pH | 7.86 | 8.31 | 8.16 | 0.11 | 8.11 | 8.19 | 8.20 |
 
-**Salinity**
-- Min: 2.63 ppt | Max: 50.12 ppt | Mean: 32.51 ppt
-- Shows wide variation indicating different water zones
-
-**Dissolved Oxygen (ODO)**
-- Min: 2.42 mg/L | Max: 7.98 mg/L | Mean: 5.02 mg/L
-- Critical for aquatic life assessment
-
-**Additional Metrics**: Latitude, Longitude, pH levels with percentile distributions (P25, P50, P75)
+**Additional Fields**: Latitude, longitude, turbidity (NTU), chlorophyll (ug/L), ODO saturation (%), specific conductance (mS/cm) and depth (feet) can also be selected.
 
 **Why this matters**: Quick statistical summaries help researchers understand the overall data distribution, identify normal ranges, and spot potential data quality issues before deep analysis.
 
 ---
 
-###  Visualizations
+### Visualizations
+
+The charts are drawn from the current page of results, so they change with the filters and pagination.
 
 #### Temperature Over Time
-Track temporal trends and seasonal patterns in water temperature.
+Temperature plotted against each reading's timestamp, with one line per survey date.
 
 #### Salinity Distribution
 
 <img width="3194" height="929" alt="Screenshot 2025-11-15 155132" src="https://github.com/user-attachments/assets/6d97fc6c-bc67-4a7d-b645-24f632558223" />
 
 
-This histogram shows the frequency distribution of salinity measurements:
-- **Peak concentration** around 49.7 ppt (parts per thousand)
-- **Normal seawater range**: Most measurements cluster between 49.2 - 49.8 ppt
-- **Outliers visible** at lower ranges (49.3, 49.4, 49.5 ppt)
+A 30-bin histogram of salinity measurements. Salinity varies widely between surveys: the 12/16/21 survey stays between 46.32 and 50.12 ppt, while the 10/7/22 survey ranges from 3.55 to 40.60 ppt (mean 22.95).
 
 **Why this matters**: Salinity distribution helps identify:
 - Freshwater intrusion from land runoff
@@ -134,21 +136,12 @@ This histogram shows the frequency distribution of salinity measurements:
 <img width="3202" height="1038" alt="Screenshot 2025-11-15 155112" src="https://github.com/user-attachments/assets/575fea35-f7f9-49f0-a57a-3b8fc040a5c9" />
 
 
-This scatter plot reveals relationships between temperature and salinity, colored by dissolved oxygen (ODO) levels:
-- **X-axis**: Temperature (°C) ranging from ~26.8 to 26.9
-- **Y-axis**: Salinity (ppt) ranging from ~49.2 to 49.8
-- **Color scale**: ODO levels from 4.0 (purple) to 5.0+ (yellow) mg/L
+This scatter plot shows temperature (x-axis) against salinity (y-axis), with each point colored by dissolved oxygen (ODO) on a Viridis scale (purple = low, yellow = high).
 
-**Key Insights**:
-- Most data points cluster tightly, indicating stable conditions
-- Higher ODO (yellow points) appears at specific temperature-salinity combinations
-- Vertical clustering suggests salinity varies more than temperature in this dataset
-
-**Why this matters**: 
+**Why this matters**:
 - Temperature-salinity relationships indicate water mass characteristics
 - ODO patterns help identify oxygen-rich vs oxygen-poor zones
-- Critical for understanding marine habitat suitability
-- Helps predict where fish and other organisms thrive
+- Useful for understanding marine habitat suitability
 
 ---
 
@@ -157,12 +150,11 @@ This scatter plot reveals relationships between temperature and salinity, colore
 <img width="3506" height="1508" alt="Screenshot 2025-11-15 155155" src="https://github.com/user-attachments/assets/d87cbdba-b66e-4682-aa41-36f8ae9d4bfe" />
 
 
-Interactive map showing the exact path of the autonomous surface vehicle during data collection:
-- **Location**: Near FIU Biscayne Bay Campus
-- **Path tracking**: Blue line shows ASV trajectory
-- **Hover functionality**: Click any point to see temperature, salinity, ODO, and timestamp
+An OpenStreetMap view of each observation's position, colored by temperature:
+- **Location**: Near FIU Biscayne Bay Campus (latitude 25.881–25.913, longitude -80.147 to -80.137)
+- **Hover**: Shows temperature, salinity, ODO, date and time for each point
 
-**Why this matters**: 
+**Why this matters**:
 - Spatial context for understanding data variations
 - Identify sampling coverage gaps
 - Correlate measurements with physical geography
@@ -170,70 +162,65 @@ Interactive map showing the exact path of the autonomous surface vehicle during 
 
 ---
 
-###  Outlier Detection
+### Outlier Detection
 
-Advanced statistical outlier detection with two methods:
+Outlier detection across the full dataset for temperature, salinity, ODO or pH, with two methods:
 
-**Z-Score Method** (shown in screenshot):
-- **Field**: Temperature selected
-- **Method**: Z-score (parametric method)
-- **K value**: 3.00 (threshold for standard deviations)
+**Z-Score Example**:
+- **Field**: Temperature
+- **K value**: 3.00 (flag readings more than 3 standard deviations from the mean)
 - **Results**: 4 outliers found
-- **Detection Statistics**: Mean: 28.69, Std Dev: 1.14
+- **Detection Statistics**: Mean: 28.70, Std Dev: 1.14
 
-**Example Outliers Detected**:
+**Example Outlier Detected**:
 | Temperature | Latitude | Longitude | Date | Z-Score |
 |-------------|----------|-----------|------|---------|
-| 32.1°C | 25.881 | -80.1469 | 10/21/21 | 3.0014 |
+| 32.4°C | 25.881 | -80.1469 | 10/21/21 | 3.25 |
 
-**Why Outlier Detection is Critical**:
+**IQR Example**: Salinity with k = 1.5 gives Q1 = 32.72, Q3 = 46.37 and bounds [12.245, 66.845]. That flags 769 readings: 754 of them are low-salinity water from the 10/7/22 survey and 15 are from 10/21/21.
+
+**Why Outlier Detection is Useful**:
 
 1. **Data Quality Assurance**
    - Identifies sensor malfunctions or calibration errors
-   - Detects transmission errors in wireless data collection
-   - Flags physically impossible values (e.g., negative salinity)
+   - Flags physically implausible values
 
 2. **Environmental Anomaly Detection**
-   - Spots unusual events like thermal discharge
-   - Identifies pollution incidents
-   - Detects harmful algae bloom indicators
+   - Spots unusual events like thermal discharge or freshwater inflow
+   - Can point to pollution incidents or algae bloom conditions
 
 3. **Scientific Integrity**
    - Ensures statistical analyses aren't skewed by bad data
-   - Maintains credibility of research findings
-   - Supports peer-reviewed publication standards
-
-4. **Real-World Applications**
-   - Early warning system for environmental hazards
-   - Validates autonomous sensor operation
-   - Guides maintenance and recalibration schedules
 
 **Two Detection Methods**:
-- **Z-Score**: Best for normally distributed data, measures standard deviations from mean
-- **IQR (Interquartile Range)**: More robust to non-normal distributions, uses quartile-based thresholds
+- **Z-Score**: Flags values where |value - mean| / std dev > k. Best for normally distributed data. Default k = 3.0
+- **IQR (Interquartile Range)**: Flags values outside [Q1 - k·IQR, Q3 + k·IQR]. More robust to non-normal distributions. Default k = 1.5
 
 **Download Functionality**: Export outliers as CSV for detailed investigation and reporting
 
 ---
 
-##  Technology Stack
+## Technology Stack
 
 **Backend**
-- **Flask**: RESTful API framework
-- **MongoDB**: NoSQL database for flexible document storage
+- **Flask**: REST API framework
+- **MongoDB**: NoSQL database for document storage
 - **Pandas & NumPy**: Data processing and statistical analysis
 
 **Frontend**
 - **Streamlit**: Interactive dashboard framework
-- **Plotly**: Dynamic, responsive visualizations
+- **Plotly**: Interactive visualizations
 
 **Data Processing**
-- **Z-score Analysis**: Statistical outlier detection
+- **Z-score Analysis**: Outlier removal during cleaning
 - **CSV Processing**: Automated data ingestion pipeline
+
+**Testing**
+- **pytest** with **mongomock**: API and pipeline tests without a running MongoDB
 
 ---
 
-##  Architecture
+## Architecture
 
 ```
 ┌─────────────────┐
@@ -245,10 +232,11 @@ Advanced statistical outlier detection with two methods:
 ┌─────────────────────────┐
 │  Data Cleaning Pipeline │
 │  (main.py)              │
-│  - Z-score outlier      │
-│    detection (k=3.0)    │
 │  - CSV consolidation    │
-│  - Data validation      │
+│  - Per-survey z-score   │
+│    outlier removal      │
+│    (k=3.0)              │
+│  - ISO date/timestamp   │
 └────────┬────────────────┘
          │
          ▼
@@ -262,10 +250,12 @@ Advanced statistical outlier detection with two methods:
 ┌─────────────────────────┐
 │    Flask REST API       │
 │    (app.py)             │
+│  - /api/health          │
+│  - /api/fields          │
+│  - /api/dates           │
 │  - /api/observations    │
 │  - /api/stats           │
 │  - /api/outliers        │
-│  - /api/dates           │
 └────────┬────────────────┘
          │
          ▼
@@ -274,7 +264,7 @@ Advanced statistical outlier detection with two methods:
 │  (streamlit.py)         │
 │  - Interactive filters  │
 │  - Plotly charts        │
-│  - Real-time queries    │
+│  - Outlier detection    │
 └─────────────────────────┘
 ```
 
@@ -285,14 +275,15 @@ Advanced statistical outlier detection with two methods:
 ```
 .
 ├── api/
-│   └── app.py                 # Flask REST API server
+│   └── app.py                # Flask REST API server
 ├── main/
 │   └── main.py               # Data cleaning & MongoDB ingestion
 ├── client/
 │   └── streamlit.py          # Interactive dashboard
 ├── data/
-│   ├── source_data/          # Raw CSV files from ASV
-│   └── cleaned.csv           # Processed dataset
+│   ├── source_data/          # Raw CSV files from the ASV (4 surveys)
+│   └── cleaned.csv           # Processed dataset (generated by main.py)
+├── tests/                    # pytest suite (uses mongomock)
 ├── requirements.txt          # Python dependencies
 ├── .env                      # MongoDB credentials (not in repo)
 └── README.md                 # This file
@@ -300,7 +291,7 @@ Advanced statistical outlier detection with two methods:
 
 ---
 
-##  Quick Start (Windows, PowerShell)
+## Quick Start (Windows, PowerShell)
 
 ### 1. Create Virtual Environment
 
@@ -335,10 +326,12 @@ python main/main.py
 ```
 
 This will:
-- Load CSV files from `data/source_data/`
-- Apply Z-score outlier detection (k=3.0)
-- Export cleaned data to `data/cleaned.csv`
-- Insert records into MongoDB
+- Load the CSV files from `data/source_data/` (3,287 rows)
+- Remove rows with a z-score above 3.0 on temperature, salinity or ODO, computed within each survey day (83 rows)
+- Export the 3,204 remaining rows to `data/cleaned.csv`
+- Replace the contents of the MongoDB `asv_1` collection with those records
+
+Run `python main/main.py --skip-db` to only produce `data/cleaned.csv` without connecting to MongoDB.
 
 ### 5. Start Flask API Server
 
@@ -346,7 +339,7 @@ This will:
 python api/app.py
 ```
 
-API runs on `http://127.0.0.1:5000`
+API runs on `http://127.0.0.1:5000`. Set `$env:FLASK_DEBUG = "1"` first to enable Flask debug mode for local development.
 
 ### 6. Launch Streamlit Dashboard
 
@@ -360,7 +353,17 @@ Dashboard opens at `http://localhost:8501`
 
 ---
 
-##  API Documentation
+## Running Tests
+
+```powershell
+python -m pytest tests
+```
+
+The tests run the cleaning pipeline on `data/source_data/` and load the result into an in-memory mongomock database, so no MongoDB connection or `.env` is needed.
+
+---
+
+## API Documentation
 
 ### Base URL
 ```
@@ -382,34 +385,51 @@ Health check endpoint for monitoring.
 
 ---
 
-### GET `/api/dates`
+### GET `/api/fields`
 
-Returns distinct date values from the database.
+Lists the fields that `/api/stats` and `/api/outliers` accept.
 
 **Response**:
 ```json
 {
-  "dates": ["12/16/21", "10/21/21", "11/08/25", ...]
+  "numeric": ["temperature", "salinity", "odo", "pH", "latitude", "longitude",
+              "Turbid+ NTU", "Chl ug/L", "ODOsat %", "SpCond mS/cm", "Depth feet"],
+  "outlier": ["temperature", "salinity", "odo", "pH"]
 }
 ```
 
-**Use Case**: Populate date picker dropdowns in UI
+---
+
+### GET `/api/dates`
+
+Returns the distinct survey dates in the database as sorted ISO (`YYYY-MM-DD`) strings.
+
+**Response**:
+```json
+{
+  "dates": ["2021-10-21", "2021-12-16", "2022-10-07", "2022-11-16"]
+}
+```
+
+**Use Case**: Populate date pickers in the UI
 
 ---
 
 ### GET `/api/observations`
 
-Query water quality observations with filtering and pagination.
+Query water quality observations with filtering and pagination. Results are sorted by timestamp.
 
 **Query Parameters**:
 
+Dates accept `YYYY-MM-DD` or `MM/DD/YY` (leading zeros optional). If `date` is given, `date_start` and `date_end` are ignored.
+
 | Parameter | Type | Description | Example |
 |-----------|------|-------------|---------|
-| `limit` | int | Records per page (max: 1000) | `100` |
-| `skip` | int | Pagination offset | `0` |
-| `date` | string | Exact date match (MM/DD/YY) | `12/16/21` |
-| `date_start` | string | Range start date | `11/08/25` |
-| `date_end` | string | Range end date | `11/15/25` |
+| `limit` | int | Records per page (default 100, max 1000) | `100` |
+| `skip` | int | Pagination offset (default 0) | `0` |
+| `date` | string | Exact survey date | `2021-12-16` |
+| `date_start` | string | Range start date (inclusive) | `2022-10-01` |
+| `date_end` | string | Range end date (inclusive) | `2022-11-30` |
 | `min_temp` | float | Minimum temperature (°C) | `26.0` |
 | `max_temp` | float | Maximum temperature (°C) | `30.0` |
 | `min_sal` | float | Minimum salinity (ppt) | `30.0` |
@@ -419,69 +439,79 @@ Query water quality observations with filtering and pagination.
 
 **Example Request**:
 ```
-GET /api/observations?limit=100&skip=0&date_start=11/08/25&date_end=11/15/25&min_temp=26.0&max_temp=30.0
+GET /api/observations?limit=100&skip=0&date_start=2022-10-01&date_end=2022-11-30&min_temp=26.0&max_temp=30.0
 ```
 
-**Response**:
+**Response** (each item also carries every other sensor column from the source CSV, abbreviated here):
 ```json
 {
-  "count": 6550,
+  "count": 2014,
   "returned": 100,
   "items": [
     {
-      "date": "12/16/21",
-      "Time": "44:20.0",
-      "latitude": 25.9121,
-      "longitude": -80.1374,
-      "temperature": 26.8,
-      "salinity": 49.73,
-      "odo": 4.02,
-      "pH": 8.15
+      "date": "10/7/22",
+      "date_iso": "2022-10-07",
+      "timestamp": "2022-10-07T11:02:04",
+      "Time hh:mm:ss": "11:02:04",
+      "latitude": 25.91273133,
+      "longitude": -80.13782033,
+      "temperature": 29.39999962,
+      "salinity": 40.6,
+      "odo": 3.03,
+      "pH": 8.2
     },
     ...
   ]
 }
 ```
 
-**Date Range Note**: The API converts MM/DD/YY strings to YYYY-MM-DD internally for proper chronological sorting using MongoDB aggregation.
+**Date Note**: The raw data stores dates as `M/D/YY` strings, which don't sort chronologically. The cleaning pipeline adds `date_iso` (`YYYY-MM-DD`) and `timestamp` fields, and date filters compare against `date_iso`.
 
 ---
 
 ### GET `/api/stats`
 
-Calculate summary statistics for numeric fields.
+Calculate summary statistics for numeric fields over the whole dataset.
 
 **Query Parameters**:
-- `fields` (comma-separated) - Which fields to analyze (default: `temperature,salinity,odo`)
+- `fields` (comma-separated) - Which fields to analyze (default: `temperature,salinity,odo`). Must be from `/api/fields` `numeric`; anything else returns 400.
 
 **Example Request**:
 ```
 GET /api/stats?fields=temperature,salinity,odo
 ```
 
-**Response**:
+**Response** (values rounded here):
 ```json
 {
   "temperature": {
+    "count": 3204,
+    "mean": 28.70,
+    "stddev": 1.14,
     "min": 26.60,
-    "max": 32.10,
-    "avg": 28.69,
-    "stddev": 1.14
+    "max": 32.40,
+    "percentiles": { "25": 28.50, "50": 28.70, "75": 29.30 }
   },
   "salinity": {
-    "min": 2.63,
+    "count": 3204,
+    "mean": 32.74,
+    "stddev": 17.05,
+    "min": 2.76,
     "max": 50.12,
-    "avg": 32.51,
-    "stddev": 8.42
+    "percentiles": { "25": 32.72, "50": 38.25, "75": 46.37 }
   },
   "odo": {
+    "count": 3204,
+    "mean": 5.00,
+    "stddev": 1.75,
     "min": 2.42,
-    "max": 7.98,
-    "avg": 5.02,
-    "stddev": 0.95
+    "max": 7.85,
+    "percentiles": { "25": 3.09, "50": 5.39, "75": 6.09 }
   }
 }
 ```
+
+`stddev` is the population standard deviation.
 
 ---
 
@@ -493,7 +523,7 @@ Detect statistical outliers using Z-score or IQR methods.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `field` | string | Yes | Field to analyze (`temperature`, `salinity`, `odo`) |
+| `field` | string | Yes | Field to analyze (`temperature`, `salinity`, `odo`, `pH`) |
 | `method` | string | No | Detection method: `zscore` or `iqr` (default: `zscore`) |
 | `k` | float | No | Threshold value (default: 3.0 for zscore, 1.5 for iqr) |
 
@@ -502,17 +532,18 @@ Detect statistical outliers using Z-score or IQR methods.
 GET /api/outliers?field=temperature&method=zscore&k=3.0
 ```
 
-**Response**:
+**Response** (values rounded here):
 ```json
 {
   "count": 4,
   "outliers": [
     {
-      "temperature": 32.1,
-      "latitude": 25.881,
-      "longitude": -80.1469,
+      "temperature": 32.4,
+      "latitude": 25.88098848,
+      "longitude": -80.14693682,
       "date": "10/21/21",
-      "z_score": 3.0014
+      "timestamp": "2021-10-21T10:32:42",
+      "z_score": 3.2534
     },
     ...
   ],
@@ -520,7 +551,7 @@ GET /api/outliers?field=temperature&method=zscore&k=3.0
   "field": "temperature",
   "k": 3.0,
   "statistics": {
-    "mean": 28.69,
+    "mean": 28.70,
     "stddev": 1.14
   }
 }
@@ -534,38 +565,43 @@ GET /api/outliers?field=salinity&method=iqr&k=1.5
 **Response**:
 ```json
 {
-  "count": 12,
+  "count": 769,
   "outliers": [...],
   "method": "iqr",
   "field": "salinity",
   "k": 1.5,
   "statistics": {
-    "q1": 18.97,
-    "q3": 46.35,
-    "iqr": 27.38,
-    "lower_bound": -22.10,
-    "upper_bound": 87.42
+    "q1": 32.72,
+    "q3": 46.37,
+    "iqr": 13.65,
+    "lower_bound": 12.245,
+    "upper_bound": 66.845
   }
 }
 ```
 
 ---
 
+## Dataset Information
 
+**Source**: FIU Marine Robotics - Biscayne Bay Expeditions
+**Collection Method**: Autonomous Surface Vehicle (ASV) sensors
+**Surveys**:
 
-##  Dataset Information
+| Date | Source file | Raw rows | After cleaning |
+|------|-------------|----------|----------------|
+| 10/21/21 | `2021-oct21.csv` | 351 | 330 |
+| 12/16/21 | `2021-dec16.csv` | 622 | 597 |
+| 10/7/22 | `2022-oct7.csv` | 1,771 | 1,771 |
+| 11/16/22 | `2022-nov16.csv` | 543 | 506 |
+| **Total** | | **3,287** | **3,204** |
 
-**Source**: FIU Marine Robotics - Biscayne Bay Expeditions  
-**Collection Method**: Autonomous Surface Vehicle (ASV) sensors  
-**Paramaters measured include**:
+**Parameters measured include**:
 - Temperature (°C)
 - Salinity (ppt - parts per thousand)
-- Dissolved Oxygen (mg/L)
-- pH levels
+- Dissolved Oxygen (mg/L and % saturation)
+- pH
+- Turbidity (NTU), chlorophyll (ug/L), specific conductance (mS/cm)
 - GPS coordinates (latitude/longitude)
-- Timestamp
-- and more
-
-
-
-
+- Date and time
+- Vehicle telemetry (heading, speed, battery, depth and more)
