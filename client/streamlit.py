@@ -200,10 +200,17 @@ else:
     with tab4:
         if {"latitude", "longitude"} <= set(df.columns):
             hover = [c for c in ["temperature", "salinity", "odo", "date", "time"] if c in df.columns]
+            # Center on the points and zoom so their extent fills the map.
+            lat_min, lat_max = df["latitude"].min(), df["latitude"].max()
+            lon_min, lon_max = df["longitude"].min(), df["longitude"].max()
+            span = max(lat_max - lat_min, lon_max - lon_min, 1e-4)
+            zoom = min(18, max(3, math.log2(360 / span) - 1.5))
             fig4 = px.scatter_map(df, lat="latitude", lon="longitude", hover_data=hover,
                                   color="temperature" if "temperature" in df.columns else None,
-                                  zoom=12, title="Observation Locations",
+                                  center={"lat": (lat_min + lat_max) / 2, "lon": (lon_min + lon_max) / 2},
+                                  zoom=zoom, title="Observation Locations",
                                   map_style="open-street-map")
+            fig4.update_traces(marker={"size": 9})
             st.plotly_chart(fig4)
         else:
             st.warning("Location data not available")
